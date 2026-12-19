@@ -335,7 +335,150 @@ foo %>%
 
 ```
 
+##    December 2026 revisions
 
+```{r}
+#| echo: false
+#| warning: false
+
+foo <- readRDS(paste0(path, "Clean_Parishes.rds"))
+
+#   Closings
+
+#     All Saints' Stafford
+foo[foo$ID==45,]$Status <- "Closed"
+
+#     Name change, St. Stephen's Hurst to Epiphany Hurst
+foo[foo$ID==159,]$Label <- "Epiphany"
+foo[foo$ID==159,]$Address <- "750 Pipeline Court, Hurst, TX 76053"
+foo[foo$ID==159,]$Zip <- "76053"
+foo[foo$ID==159,]$Description <- "750 Pipeline Court, Hurst, TX 76053<br>682-214-7769<br>epiphanyhurst.org"
+sfc = sf::st_sfc(sf::st_point(c(-97.16603700964815, 32.82323750483025)))
+sf::st_geometry(sfc)
+sf::st_crs(sfc) <- google_crs
+foo[foo$ID==159,]$geometry <- sfc
+
+#     Add new congregations
+
+#################################
+# San Romero, Houston
+#################################
+sfc = sf::st_sfc(sf::st_point(c(-95.57755463997279, 29.850631188884797)))
+sf::st_geometry(sfc)
+sf::st_crs(sfc) <- google_crs
+
+foo <- foo %>% 
+  add_row(ID = 176,
+          Label = "San Romero",
+          City = "Houston",
+          Convocation = "West Harris",
+          County = "Harris",
+          Zip = "77041",
+          Address = "5705 Thomas Rd, Houston, TX 77041",
+          Description = "5705 Thomas Rd, Houston, TX 77041<br>(281) 571 3909<br>iglesiasanromero.org",
+          Status = "Open",
+          geometry = sfc)
+
+#################################
+# Good Shepherd Indian, Stafford
+#################################
+sfc = sf::st_sfc(sf::st_point(c(-95.58203001214642, 29.619426477924836)))
+sf::st_geometry(sfc)
+sf::st_crs(sfc) <- google_crs
+
+foo <- foo %>% 
+  add_row(ID = 177,
+          Label = "Good Shepherd Indian",
+          City = "Stafford",
+          Convocation = "Southwest",
+          County = "Fort Bend",
+          Zip = "77477",
+          Address = "605 Dulles Ave, Stafford, TX 77477",
+          Description = "605 Dulles Ave, Stafford, TX 77477<br>(832) 661-2547<br>https://www.facebook.com/GoodShepherdIndian/",
+          Status = "Open",
+          geometry = sfc)
+
+#################################
+# St Cecilia's, Roundtop
+#################################
+sfc = sf::st_sfc(sf::st_point(c(-96.69391856238938, 30.06410591113234)))
+sf::st_geometry(sfc)
+sf::st_crs(sfc) <- google_crs
+
+foo <- foo %>% 
+  add_row(ID = 178,
+          Label = "St Cecilia’s",
+          City = "Round Top",
+          Convocation = "Central",
+          County = "Fayette",
+          Zip = "78954",
+          Address = "130 Henkel Circle, Round Top, TX 78954",
+          Description = "130 Henkel Circle, Round Top, TX 78954<br>info@stcecilias.org<br>stcecilias.org",
+          Status = "Open",
+          geometry = sfc)
+
+#################################
+# Mosaic Episcopal Church, Pearland
+#################################
+sfc = sf::st_sfc(sf::st_point(c(-95.40391341870455, 29.57830057320423)))
+sf::st_geometry(sfc)
+sf::st_crs(sfc) <- google_crs
+
+foo <- foo %>% 
+  add_row(ID = 179,
+          Label = "Mosaic",
+          City = "Pearland",
+          Convocation = "Galveston",
+          County = "Brazoria",
+          Zip = "77584",
+          Address = "11901 Shadow Creek Pkwy #133, Pearland, TX 77584",
+          Description = "11901 Shadow Creek Pkwy #133, Pearland, TX 77584<br>(346) 599-0242<br>mosaicpearland.org",
+          Status = "Open",
+          geometry = sfc)
+
+#################################
+# Jubilee Episcopal Church, Austin
+#################################
+sfc = sf::st_sfc(sf::st_point(c(-97.81616060161704, 30.461187674617456)))
+sf::st_geometry(sfc)
+sf::st_crs(sfc) <- google_crs
+
+foo <- foo %>% 
+  add_row(ID = 180,
+          Label = "Jubilee",
+          City = "Austin",
+          Convocation = "Austin",
+          County = "Travis",
+          Zip = "78750",
+          Address = "12129 N FM 620 #310, Austin, TX 78750",
+          Description = "12129 N FM 620 #310, Austin, TX 78750<br><br>jubileeatx.org",
+          Status = "Open",
+          geometry = sfc)
+
+#################################
+# Espiritu Santo Episcopal Church, Bryan
+#################################
+sfc = sf::st_sfc(sf::st_point(c(-96.37477897452193, 30.673564333651328)))
+sf::st_geometry(sfc)
+sf::st_crs(sfc) <- google_crs
+
+foo <- foo %>% 
+  add_row(ID = 181,
+          Label = "Espiritu Santo",
+          City = "Bryan",
+          Convocation = "Central",
+          County = "Brazos",
+          Zip = "77806",
+          Address = "217 West 26th Street, Bryan, TX 77806",
+          Description = "217 West 26th Street, Bryan, TX 77806<br><br>espiritusantobcs.org",
+          Status = "Open",
+          geometry = sfc)
+
+
+saveRDS(foo, paste0(path, "Clean_Parishes.rds"))
+
+
+```
 
 
 
