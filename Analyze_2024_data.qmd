@@ -1,0 +1,35 @@
+---
+title: "Look at church data"
+author: "Alan Jackson"
+format: html
+---
+
+```{r}
+library(tidyverse)
+
+path <- "/home/ajackson/Dropbox/Rprojects/TexasDioceseCreationCare/Data/Parishes/"
+
+Parish_mem <- readRDS(paste0(path, "Parish_membership2024.rds"))
+Mission_mem <- readRDS(paste0(path, "Mission_membership2024.rds"))
+Parish_serv <- readRDS(paste0(path, "Parish_services2024.rds"))
+Mission_serv <- readRDS(paste0(path, "Mission_services2024.rds"))
+Parish_rev <- readRDS(paste0(path, "Parish_revenue2024.rds"))
+Mission_rev <- readRDS(paste0(path, "Mission_revenue2024.rds"))
+Parish_OpEx <- readRDS(paste0(path, "Parish_OpEx2024.rds"))
+Mission_OpEx <- readRDS(paste0(path, "Mission_OpEx2024.rds"))
+
+```
+
+###   Baptisms
+
+
+```{r}
+
+Mission_mem %>% 
+  ggplot(aes(x=Confirmed, y=Baptisms)) +
+  geom_point()
+
+
+
+```
+
