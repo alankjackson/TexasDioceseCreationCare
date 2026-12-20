@@ -1,0 +1,111 @@
+---
+title: "Sliding Scale Tests"
+author: "Alan Jackson"
+format: 
+  html:
+    code-fold: true
+    code-tools: true
+description: "Sliding scale reimbursements testing"
+date: "6/24/2026"
+image: "cover.png"
+execute:
+  freeze: auto  # re-render only when source changes
+  warning: false
+editor: source
+---
+
+
+```{r setup, include=FALSE}
+library(tidyverse)
+library(lubridate)
+library(gt)
+
+path <- "/home/ajackson/Dropbox/Rprojects/TexasDioceseCreationCare/Data/Parishes/"
+
+Parish_rev <- readRDS(paste0(path, "Parish_revenue2024.rds"))
+Mission_rev <- readRDS(paste0(path, "Mission_revenue2024.rds"))
+Parish_OpEx <- readRDS(paste0(path, "Parish_OpEx2024.rds"))
+Mission_OpEx <- readRDS(paste0(path, "Mission_OpEx2024.rds"))
+
+
+```
+
+##    Compare revenue to cash and to expenses
+
+```{r} 
+#| echo: FALSE 
+#| warning: FALSE
+
+df <- left_join(Parish_rev, Parish_OpEx, by="Num") %>% 
+  select(Parish=Parish.x, Total_revenue, OpEx, Non_OpEx, Total_Expenses, Cash) %>% 
+  mutate(Net=Total_revenue - Total_Expenses)
+
+
+
+df %>% 
+  filter(Total_revenue<5.1e6) %>% 
+  ggplot(aes(x=Total_revenue, y=Total_revenue - Total_Expenses)) +
+  geom_point()
+
+lambda_val <- mean(df$Total_revenue, na.rm=TRUE)
+
+# Compute density curve
+dens <- density(df$Total_revenue, na.rm=TRUE)
+
+# Find the exact coordinates of the highest point
+peak_x <- dens$x[which.max(dens$y)]
+peak_y <- dens$y[which.max(dens$y)]
+
+
+
+df %>% 
+  filter(Total_revenue<2.1e6) %>% 
+  ggplot(aes(x=Total_revenue)) +
+  geom_histogram(aes(y=after_stat(density)), bins=50) +
+  geom_density(adjust = 1, colour = "#E07B54", linewidth = 1.2)+
+  # stat_function(fun = function(x) dpois(x, lambda = lambda_val),
+                # color = "red", linewidth = 1.2) +
+  scale_x_continuous(breaks = seq(0, 5.1e6, by = 500000),
+                     labels=scales::dollar) +
+  labs(x="Total Revenue", title="Density Plot of Parish Revenue")
+
+```
+
+##    Slider function
+
+Let's anchor the 50% coverage point at the peak of the density function. Set to
+zero at the peak*2, and full coverage at zero.
+
+```{r} 
+#| echo: FALSE 
+#| warning: FALSE
+
+# call $400,000 the anchor point
+
+Reimbursement <- function(x){pmax(0, -1*(x-8e5)/8e5)}
+
+Reimbursement((seq(0,1.e6, by=1e5)))
+
+df <- df %>% 
+  mutate(Reimb=Reimbursement(Total_revenue)*3000)
+
+sum(df$Reimb, na.rm=TRUE)
+
+sum(df$Reimb>0, na.rm=TRUE)
+```
+
+##    What would cost of audits be using this scale?
+
+```{r} 
+#| echo: FALSE 
+#| warning: FALSE
+
+Sum_cost <- Reimbursement(Parish_rev$Total_revenue)
+
+sum(Sum_cost*3000, na.rm = TRUE)
+
+
+```
+
+
+
