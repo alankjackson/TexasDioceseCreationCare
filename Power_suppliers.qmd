@@ -1,0 +1,60 @@
+---
+title: "Match congregations to power distribution companies"
+author: "Alan Jackson"
+format: html
+---
+
+##    Match congregations to power companies
+
+Since I have lat long locations for congregations, and have downloaded the
+polygons for the service areas for the various power distributors in Texas,
+I can intersect those and get the distributor for each congregation.
+
+```{r setup}
+#| echo: false
+#| warning: false
+
+library(tidyverse)
+
+library(sf)
+
+path <- "/home/ajackson/Dropbox/Rprojects/TexasDioceseCreationCare/Data/"
+powerpath <- "/home/ajackson/Dropbox/Rprojects/Curated_Data_Files/ERCOT_Service_Areas/"
+
+google_crs <- "EPSG:4326" # lat long
+Texas_crs <- "EPSG:3083" # Texas Centric Albers Equal Area
+
+Parishes <- readRDS(paste0(path, "Clean_Parishes.rds")) |> 
+  sf::st_transform(Texas_crs) |> 
+  filter(Status=="Open")
+
+Service_areas <- readRDS(paste0(powerpath, "service_areas.rds")) |> 
+  sf::st_transform(Texas_crs) |> 
+  st_make_valid(geos_method = "valid_linework") |>
+  st_collection_extract("POLYGON")
+
+```
+
+##    Intersect parishes with service areas
+
+```{r}
+#| echo: false
+#| warning: false
+
+With_service <- st_join(Parishes, Service_areas, join = st_intersects, left = TRUE)
+
+one_poly <- Service_areas |> 
+  filter(str_detect(COMPANY_NAME, "Pedernales"))
+
+one_point <- Parishes |> 
+  filter(ID==95)
+
+ggplot() +
+  geom_sf(data = one_poly, fill = "lightblue", color = "darkblue", alpha = 0.5) +
+  geom_sf(data = one_point, color = "red", size = 3) +
+  theme_minimal() +
+  labs(title = "Single Service Area and Parish Point")
+```
+
+
+
