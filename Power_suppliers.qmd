@@ -15,7 +15,7 @@ I can intersect those and get the distributor for each congregation.
 #| warning: false
 
 library(tidyverse)
-
+library(gt)
 library(sf)
 
 path <- "/home/ajackson/Dropbox/Rprojects/TexasDioceseCreationCare/Data/"
@@ -56,5 +56,123 @@ ggplot() +
   labs(title = "Single Service Area and Parish Point")
 ```
 
+##    Make a table by provider
+
+Some addresses land in overlaps with two providers, so I will first have to 
+clean that up, or at least flag it.
+
+```{r}
+#| echo: false
+#| warning: false
+
+Table_input <- With_service |> 
+  select(ID, Label, City, Convocation, COMPANY_NAME, COMPANY_ABBREVIATION,
+         COMPANY_TYPE, COMPANY_ENERGY_EFFICIENCY_WEBSITE, geometry) |> 
+  add_count(ID, name = "id_count") |> 
+  add_count(COMPANY_ABBREVIATION, name="Num_company")
+
+#   First make a table of companies with less than 5 churches
+
+my_table <- Table_input |> 
+  sf::st_drop_geometry() |> 
+  filter(Num_company<5) |> 
+  mutate(Name=paste(Label, City, sep=", ")) |> 
+  mutate(Name=if_else(id_count==1, 
+                      Name, 
+                      paste(Name, "*"))) |> 
+  select(Name, COMPANY_ABBREVIATION) |> 
+  arrange(Name) |> 
+  gt() |> 
+  tab_header(
+    title="Congregations served by small local providers"
+  ) |> 
+  tab_footnote(
+    footnote="* Congregation in area with overlapping providers"
+  ) |> 
+  cols_label(
+    Name="Congregation",
+    COMPANY_ABBREVIATION="Power Provider"
+  ) |> 
+  tab_style(
+    style = cell_text(weight = "bold"),
+    locations = cells_column_labels()
+  ) |> 
+    # Adjust overall table width, font size, and row height
+  tab_options(
+    table.width = px(400),
+    table.font.size = px(8),
+    data_row.padding = px(3)
+  )
+
+gtsave(my_table, filename = "Small_providers.png")
+
+#   Now make separate tables for providers that are larger
+
+Make_table <- function(df, Provider) {
+  my_table <- df |> 
+  sf::st_drop_geometry() |> 
+  filter(str_detect(COMPANY_ABBREVIATION, Provider)) |> 
+  mutate(Name=paste(Label, City, sep=", ")) |> 
+  mutate(Name=if_else(id_count==1, 
+                      Name, 
+                      paste(Name, "*"))) |> 
+  select(Name) |> 
+  arrange(Name) |> 
+  gt() |> 
+  tab_header(
+    title=paste("Congregations served by", Provider)
+  ) |> 
+  tab_footnote(
+    footnote="* Congregation in area with overlapping providers"
+  ) |> 
+  cols_label(
+    Name="Congregation",
+  ) |> 
+  tab_style(
+    style = cell_text(weight = "bold"),
+    locations = cells_column_labels()
+  ) |> 
+      # Adjust overall table width, font size, and row height
+  tab_options(
+    table.width = px(400),
+    table.font.size = px(8),
+    data_row.padding = px(3)
+  )
+  
+  gtsave(my_table, filename = paste0(Provider, "_table.png"))
+}
 
 
+
+for (Provider in c(
+  "Austin Energy", "Oncor", "Entergy", "AEP Texas", 
+  "CenterPoint Energy", "TNMP", "SWEPCO"
+)) {
+  Make_table(Table_input, Provider)
+}
+
+
+
+```
+
+##    Make a table of companies and their websites
+
+```{r}
+#| echo: false
+#| warning: false
+
+my_table <- Table_input |> 
+  st_drop_geometry() |> 
+  arrange(COMPANY_ABBREVIATION) |> 
+  select(COMPANY_NAME, COMPANY_ABBREVIATION, COMPANY_ENERGY_EFFICIENCY_WEBSITE) |> 
+  unique() |> 
+  gt() |> 
+  # Adjust overall table width, font size, and row height
+  tab_options(
+    table.width = px(400),
+    table.font.size = px(8),
+    data_row.padding = px(3)
+  )
+
+  gtsave(my_table, filename ="Websites_table.png")
+```
