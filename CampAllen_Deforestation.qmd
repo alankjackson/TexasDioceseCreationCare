@@ -1,0 +1,32 @@
+---
+title: "Camp Allen nearby deforestation"
+author: "Alan Jackson"
+format: html
+---
+
+##    Look at the urbanization near Camp Allen
+
+```{r}
+#| echo: false
+#| warning: false
+
+library(tidyverse)
+library(sf)
+
+GoogleCRS <- 4326
+
+path <- "/home/ajackson/Dropbox/Rprojects/Curated_Data_Files/Camp_Allen/"
+
+Polygon <- readRDS(paste0(path, "CampAllenPoly.rds"))
+
+
+```
+
+
+
+
+
+
+
+
+
