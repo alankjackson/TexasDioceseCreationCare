@@ -32,6 +32,10 @@ Polygon <- readRDS(paste0(path, "CampAllenPoly.rds")) |>
 
 ##    Read in the raster and plot
 
+Raster files come from https://www.mrlc.gov/viewer/
+
+#### Metadata for Raster files
+
 11 - Open Water - All areas of open water, generally with less than 25% cover or vegetation or soil.
 12 - Perennial Ice/Snow - All areas characterized by a perennial cover of ice and/or snow, generally greater than 25% of total cover.
 21 - Developed, Open Space - Includes areas with a mixture of some constructed materials, but mostly vegetation in the form of lawn grasses. Impervious surfaces account for less than 20 percent of total cover. These areas most commonly include large-lot single-family housing units, parks, golf courses, and vegetation planted in developed settings for recreation, erosion control, or aesthetic purposes.
@@ -53,13 +57,22 @@ Polygon <- readRDS(paste0(path, "CampAllenPoly.rds")) |>
 #| echo: false
 #| warning: false
 
-Raster_Land_1985 <- rast(paste0(path, 
+Raster_Land_1985b <- rast(paste0(path,
+                                "NLCD_5948e3e7-b483-41c5-b464-93a2833e0863/",                            "Annual_NLCD_FctImp_1985_CU_C1V2_5948e3e7-b483-41c5-b464-93a2833e0863.tiff"))
+
+Raster_Land_1985 <- rast(paste0(path,
                                 "NLCD_b72e531e-5199-4dca-be1d-ff9bec7fa6c0/",                            "Annual_NLCD_LndCov_1985_CU_C1V2_b72e531e-5199-4dca-be1d-ff9bec7fa6c0.tiff"))
+
+Raster_Land_1985c <- rast(paste0(path,
+                                "NLCD_72b7d316-abab-4943-83c3-0e709894df0d/",                            "Annual_NLCD_LndCov_1985_CU_C1V2_72b7d316-abab-4943-83c3-0e709894df0d.tiff"))
+
+Polygon <- Polygon |>  
+  st_transform(crs(Raster_Land_1985))
 
 tmap_mode("view")
 
 tm_basemap("OpenStreetMap") +
-tm_shape(Raster_Land_1985) +
+tm_shape(Raster_Land_1985c) +
   tm_raster(
     col.scale = tm_scale_continuous(values = "viridis"),
     col.legend = tm_legend(title = "Raster Value"),
